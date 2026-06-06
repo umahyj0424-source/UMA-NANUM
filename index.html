@@ -3,51 +3,63 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>굿즈 교환·나눔 보드 - Google Sheets 연동형</title>
+  <title>굿즈 교환·나눔 보드 - Supabase 버전</title>
   <style>
     :root{
       --bg:#f6f7fb;--panel:#fff;--ink:#172033;--muted:#667085;--line:#dfe3eb;
       --accent:#4f46e5;--accent2:#16a34a;--danger:#dc2626;--warn:#f59e0b;
       --soft:#eef2ff;--green:#ecfdf3;--shadow:0 14px 32px rgba(31,41,55,.08);--r:18px;
     }
-    *{box-sizing:border-box}body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;background:radial-gradient(circle at 0 0,rgba(79,70,229,.16),transparent 32%),radial-gradient(circle at 90% 8%,rgba(22,163,74,.13),transparent 30%),var(--bg);color:var(--ink)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;background:radial-gradient(circle at 0 0,rgba(79,70,229,.16),transparent 32%),radial-gradient(circle at 90% 8%,rgba(22,163,74,.13),transparent 30%),var(--bg);color:var(--ink)}
     .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 60px}
     .hero,.panel,.card{background:rgba(255,255,255,.92);border:1px solid rgba(223,227,235,.92);box-shadow:var(--shadow);border-radius:var(--r)}
-    header{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-bottom:16px}.hero{padding:28px}.hero h1{font-size:34px;line-height:1.15;margin:0 0 10px}.hero p{margin:0;color:var(--muted);line-height:1.65}
+    header{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-bottom:16px}
+    .hero{padding:28px}.hero h1{font-size:34px;line-height:1.15;margin:0 0 10px}.hero p{margin:0;color:var(--muted);line-height:1.65}
     .side{padding:20px}.notice{font-size:13px;line-height:1.6;border:1px solid #fed7aa;background:#fff7ed;color:#9a3412;border-radius:14px;padding:12px;margin-top:10px}
     .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.stat{border:1px solid var(--line);background:#f8fafc;border-radius:14px;padding:12px}.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--muted)}
-    .tabs{position:sticky;top:0;z-index:10;display:flex;gap:8px;overflow:auto;padding:10px;margin:18px 0;background:rgba(246,247,251,.78);backdrop-filter:blur(10px);border:1px solid rgba(223,227,235,.75);border-radius:18px}.tab{border:0;background:transparent;color:var(--muted);font-weight:900;padding:11px 15px;border-radius:13px;cursor:pointer;white-space:nowrap}.tab.active{background:#111827;color:#fff}
+    .tabs{position:sticky;top:0;z-index:10;display:flex;gap:8px;overflow:auto;padding:10px;margin:18px 0;background:rgba(246,247,251,.78);backdrop-filter:blur(10px);border:1px solid rgba(223,227,235,.75);border-radius:18px}
+    .tab{border:0;background:transparent;color:var(--muted);font-weight:900;padding:11px 15px;border-radius:13px;cursor:pointer;white-space:nowrap}.tab.active{background:#111827;color:#fff}
     .grid{display:grid;grid-template-columns:390px 1fr;gap:18px;align-items:start}.panel{padding:18px}.panel h2{margin:0 0 12px;font-size:21px}.panel h3{margin:18px 0 8px;font-size:15px}
-    label{display:block;margin:12px 0 6px;font-size:13px;font-weight:900;color:#344054}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);padding:12px 13px;font-size:14px;outline:none}textarea{min-height:86px;resize:vertical;line-height:1.55}input:focus,textarea:focus,select:focus{border-color:rgba(79,70,229,.55);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toolbar{display:grid;grid-template-columns:1.3fr .65fr .65fr .65fr;gap:10px;margin-bottom:12px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.hint,.small{font-size:12px;color:var(--muted);line-height:1.55}
-    .btn{border:0;border-radius:13px;padding:11px 14px;font-weight:950;cursor:pointer;background:#111827;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn.secondary{background:#eef2ff;color:#3730a3}.btn.green{background:#dcfce7;color:#166534}.btn.red{background:#fee2e2;color:#991b1b}.btn.gray{background:#f1f5f9;color:#334155}.btn.warn{background:#fef3c7;color:#92400e}.btn:disabled{opacity:.45;cursor:not-allowed}
+    label{display:block;margin:12px 0 6px;font-size:13px;font-weight:900;color:#344054}
+    input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);padding:12px 13px;font-size:14px;outline:none}
+    textarea{min-height:86px;resize:vertical;line-height:1.55}
+    input:focus,textarea:focus,select:focus{border-color:rgba(79,70,229,.55);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toolbar{display:grid;grid-template-columns:1.3fr .65fr .65fr .65fr;gap:10px;margin-bottom:12px}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.hint,.small{font-size:12px;color:var(--muted);line-height:1.55}
+    .btn{border:0;border-radius:13px;padding:11px 14px;font-weight:950;cursor:pointer;background:#111827;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn.secondary{background:#eef2ff;color:#3730a3}.btn.green{background:#dcfce7;color:#166534}.btn.red{background:#fee2e2;color:#991b1b}.btn.gray{background:#f1f5f9;color:#334155}.btn.warn{background:#fef3c7;color:#92400e}.btn:disabled{opacity:.45;cursor:not-allowed}
     .syncbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.syncState{font-size:13px;color:#475467;background:#f8fafc;border:1px solid var(--line);border-radius:999px;padding:8px 11px}
     .cards{display:grid;gap:12px}.card{padding:16px}.cardTop{display:flex;gap:12px;justify-content:space-between;align-items:start}.title{font-size:18px;font-weight:1000;margin:0 0 7px}.meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
-    .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:900;border:1px solid var(--line);background:#f8fafc;color:#475467}.badge.live{background:#ecfdf3;color:#027a48;border-color:#abefc6}.badge.done{background:#f2f4f7;color:#667085}.badge.hot{background:#fff1f2;color:#be123c;border-color:#fecdd3}.badge.sheet{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
-    .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.bucket{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fbfdff}.bucket h4{margin:0 0 8px;font-size:13px;color:#344054}.item{display:flex;gap:7px;flex-wrap:wrap;padding:7px 0;border-top:1px dashed #e5e7eb;line-height:1.35}.item:first-of-type{border-top:0}.itemName{font-weight:850}
-    .tag{display:inline-flex;padding:3px 7px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:800;margin:3px 4px 0 0}.tag.char{background:#eef2ff;color:#4338ca}.tag.type{background:#ecfeff;color:#0e7490}.tag.cond{background:#f0fdf4;color:#15803d}.note{font-size:13px;color:#475467;line-height:1.6;white-space:pre-wrap}.empty{padding:28px;border:1px dashed #cbd5e1;border-radius:18px;color:var(--muted);text-align:center;background:rgba(255,255,255,.65)}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:900;border:1px solid var(--line);background:#f8fafc;color:#475467}.badge.live{background:#ecfdf3;color:#027a48;border-color:#abefc6}.badge.done{background:#f2f4f7;color:#667085}.badge.hot{background:#fff1f2;color:#be123c;border-color:#fecdd3}.badge.db{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.bucket{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fbfdff}.bucket h4{margin:0 0 8px;font-size:13px;color:#344054}
+    .item{display:flex;gap:7px;flex-wrap:wrap;padding:7px 0;border-top:1px dashed #e5e7eb;line-height:1.35}.item:first-of-type{border-top:0}.itemName{font-weight:850}
+    .tag{display:inline-flex;padding:3px 7px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:800;margin:3px 4px 0 0}.tag.char{background:#eef2ff;color:#4338ca}.tag.type{background:#ecfeff;color:#0e7490}.tag.cond{background:#f0fdf4;color:#15803d}
+    .note{font-size:13px;color:#475467;line-height:1.6;white-space:pre-wrap}.empty{padding:28px;border:1px dashed #cbd5e1;border-radius:18px;color:var(--muted);text-align:center;background:rgba(255,255,255,.65)}
     .matchCard{border-color:#c7d2fe;background:linear-gradient(180deg,#fff,#f8faff)}.score{font-size:28px;font-weight:1000;color:var(--accent);white-space:nowrap}.reason{font-size:13px;color:#475467;line-height:1.65;margin-top:8px}.reason b{color:#1f2937}.pillLine{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     .hidden{display:none!important}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 16px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.22);font-weight:900;z-index:99;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;bottom:36px}
     pre.code{white-space:pre-wrap;line-height:1.55;font-size:13px;background:#0f172a;color:#dbeafe;border-radius:14px;padding:14px;overflow:auto}
+    dialog{border:0;border-radius:18px;padding:0;width:min(680px,calc(100vw - 26px));box-shadow:0 24px 80px rgba(0,0,0,.26)}dialog::backdrop{background:rgba(15,23,42,.45)}.modal{padding:20px}.modal h2{margin-top:0}.tokenBox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#0f172a;color:#dbeafe;border-radius:14px;padding:14px;word-break:break-all}
     @media(max-width:900px){header,.grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
     @media(max-width:560px){.hero h1{font-size:27px}.row,.toolbar,.stats{grid-template-columns:1fr}.cardTop{display:block}.score{margin-top:10px}}
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div class="wrap">
   <header>
     <section class="hero">
-      <h1>굿즈 교환·나눔 보드<br>Google Sheets 연동형</h1>
+      <h1>굿즈 교환·나눔 보드<br>Supabase 버전</h1>
       <p>
-        글 데이터는 Google Sheets에서 읽고, 새 글은 Apps Script 웹앱으로 전송합니다.
-        문의는 사이트 안 채팅 대신 <b>오픈카톡 링크</b> 또는 <b>디시 글 링크</b>로 이동합니다.
+        글 데이터는 Supabase DB에 저장됩니다. 문의는 사이트 내 채팅 대신
+        <b>카카오톡 오픈채팅</b> 또는 <b>디시 글 링크</b>로 연결합니다.
       </p>
     </section>
     <aside class="hero side">
-      <b>현재 데이터 상태</b>
+      <b>현재 연결 상태</b>
       <div class="notice">
-        설정 탭에서 <b>시트 CSV URL</b>과 <b>Apps Script Web App URL</b>을 넣으면 운영 모드로 전환됩니다.
-        URL이 없으면 샘플/localStorage 모드로 동작합니다.
+        설정 탭에서 <b>Project URL</b>과 <b>anon public key</b>를 입력하세요.
+        Supabase SQL Editor에는 zip 안의 <b>supabase_schema.sql</b>을 먼저 실행해야 합니다.
       </div>
       <div class="stats">
         <div class="stat"><b id="statPosts">0</b><span>표시 글</span></div>
@@ -59,9 +71,9 @@
 
   <nav class="tabs">
     <button class="tab active" data-tab="browse">목록 보기</button>
-    <button class="tab" data-tab="register">글 등록</button>
+    <button class="tab" data-tab="register">글 등록/수정</button>
     <button class="tab" data-tab="match">내 굿즈로 매칭</button>
-    <button class="tab" data-tab="settings">시트 설정</button>
+    <button class="tab" data-tab="settings">Supabase 설정</button>
     <button class="tab" data-tab="guide">설치 가이드</button>
   </nav>
 
@@ -69,8 +81,8 @@
     <section id="tab-browse" class="tabPage">
       <div class="panel">
         <div class="syncbar">
-          <button class="btn secondary" id="reloadSheet">시트 새로고침</button>
-          <span class="syncState" id="syncState">샘플/localStorage 모드</span>
+          <button class="btn secondary" id="reloadData">DB 새로고침</button>
+          <span class="syncState" id="syncState">샘플 모드</span>
         </div>
         <h2>등록된 굿즈 글</h2>
         <div class="toolbar">
@@ -79,7 +91,7 @@
             <option value="">거래 방식 전체</option><option value="택배가능">택배가능</option><option value="직거래">직거래</option><option value="나눔">나눔</option><option value="교환">교환</option><option value="판매">판매</option>
           </select>
           <select id="statusFilter">
-            <option value="">상태 전체</option><option value="교환중">교환중</option><option value="예약중">예약중</option><option value="완료">완료</option><option value="숨김">숨김</option>
+            <option value="">상태 전체</option><option value="교환중">교환중</option><option value="예약중">예약중</option><option value="완료">완료</option>
           </select>
           <select id="sortFilter">
             <option value="new">최신순</option><option value="old">오래된순</option><option value="many">보유품 많은순</option>
@@ -92,7 +104,12 @@
     <section id="tab-register" class="tabPage hidden">
       <div class="grid">
         <form id="postForm" class="panel">
-          <h2>굿즈 글 등록</h2>
+          <h2 id="formTitle">굿즈 글 등록</h2>
+          <input type="hidden" id="editId"/>
+          <label>수정 토큰</label>
+          <input id="editToken" placeholder="새 글 등록 때는 비워두세요. 수정/숨김 때만 필요합니다."/>
+          <div class="hint">글 등록 후 토큰이 1회 표시됩니다. 잃어버리면 사이트에서 직접 수정할 수 없고, 관리자가 Supabase에서 처리해야 합니다.</div>
+
           <label>닉네임</label><input id="nickname" required placeholder="예: ㅇㅇ / 고닉 / 반고닉"/>
           <label>글 제목</label><input id="title" required placeholder="예: 정글포켓 아크릴로 레드디자이어 굿즈 구함"/>
           <div class="row">
@@ -113,20 +130,19 @@
           <label>사진 URL 선택 입력</label><input id="imageUrl" placeholder="이미지 주소가 있으면 카드에 표시"/>
           <label>추가 설명</label><textarea id="note" placeholder="상태, 하자, 우선 교환 조건, 직거래 가능역 등을 적어주세요."></textarea>
           <div class="actions">
-            <button class="btn" type="submit">시트에 등록</button>
+            <button class="btn" type="submit" id="saveButton">등록 저장</button>
             <button class="btn gray" type="button" id="resetForm">입력 초기화</button>
           </div>
-          <p class="hint">Apps Script URL이 설정되어 있으면 Google Sheets에 저장됩니다. 없으면 현재 브라우저에만 임시 저장됩니다.</p>
         </form>
         <aside class="panel">
-          <h2>등록 후 반영 방식</h2>
+          <h2>수정 토큰 방식</h2>
           <div class="bucket">
-            <h4>운영 모드</h4>
-            <p class="note">사용자가 등록 → Apps Script가 시트에 행 추가 → 관리자가 시트에서 검토/수정 가능 → 사이트에서 새로고침하면 반영.</p>
+            <h4>왜 토큰을 쓰나?</h4>
+            <p class="note">로그인 없는 익명 게시판 형태라서, 작성자 본인이 글을 수정/완료/숨김 처리할 수 있게 만든 간단한 열쇠입니다.</p>
           </div>
           <div class="bucket" style="margin-top:10px">
-            <h4>추천 운영</h4>
-            <p class="note">시트에 status 열을 두고 문제 글은 “숨김”, 완료 글은 “완료”로 바꾸면 사이트에서 상태 필터로 관리하기 쉽습니다.</p>
+            <h4>중요</h4>
+            <p class="note">토큰은 등록 직후 한 번만 보여줍니다. 카톡 나에게 보내기나 메모장에 저장해두세요.</p>
           </div>
         </aside>
       </div>
@@ -149,27 +165,36 @@
     <section id="tab-settings" class="tabPage hidden">
       <div class="grid">
         <section class="panel">
-          <h2>Google Sheets 연결 설정</h2>
-          <label>시트 CSV URL</label>
-          <input id="sheetCsvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"/>
-          <div class="hint">Google Sheets의 “웹에 게시” CSV 주소를 넣으면 목록을 읽습니다.</div>
-          <label>Apps Script Web App URL</label>
-          <input id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"/>
-          <div class="hint">글 등록용 URL입니다. Apps Script 배포 후 나오는 Web app URL을 넣으세요.</div>
-          <label>관리 키 선택 입력</label>
-          <input id="adminKey" placeholder="Code.gs에 ADMIN_KEY를 넣었을 때만 사용"/>
+          <h2>Supabase 연결 설정</h2>
+          <label>Supabase Project URL</label>
+          <input id="supabaseUrl" placeholder="https://xxxxxxxxxxxx.supabase.co"/>
+          <label>Supabase anon public key / publishable key</label>
+          <input id="supabaseAnonKey" placeholder="sb_publishable_... 또는 eyJ..."/>
+          <label>관리자 키</label>
+          <input id="adminKey" placeholder="SQL에서 set_goods_admin_key로 설정한 관리자 키"/>
+          <div class="notice">
+            절대 service_role key / secret key를 넣지 마세요. 브라우저에 넣는 키는 publishable key만 사용합니다.
+            관리자 키는 글 삭제용이며, 본인 브라우저 localStorage에만 저장됩니다.
+          </div>
           <div class="actions">
             <button class="btn" id="saveConfig">설정 저장</button>
-            <button class="btn secondary" id="testLoad">CSV 읽기 테스트</button>
+            <button class="btn secondary" id="testConnection">연결 테스트</button>
             <button class="btn red" id="clearConfig">설정 지우기</button>
           </div>
         </section>
         <section class="panel">
-          <h2>필수 시트 열 이름</h2>
-          <p class="note">첫 행에 아래 열 이름을 그대로 넣는 것이 가장 안전합니다.</p>
-          <pre class="code">id, createdAt, nickname, title, status, tradeMethod, haveText, wantText, tags, location, contactType, contactLink, imageUrl, note</pre>
-          <div class="notice">
-            haveText와 wantText는 여러 줄 입력을 그대로 저장합니다. 사이트가 “굿즈명 / 캐릭터 / 종류 / 상태” 형식으로 다시 해석합니다.
+          <h2>Supabase에서 해야 할 일</h2>
+          <div class="bucket">
+            <h4>1. 새 프로젝트 생성</h4>
+            <p class="note">Supabase에서 프로젝트를 만들고, SQL Editor를 엽니다.</p>
+          </div>
+          <div class="bucket" style="margin-top:10px">
+            <h4>2. SQL 실행</h4>
+            <p class="note">zip 안의 supabase_schema.sql 전체를 붙여넣고 실행합니다.</p>
+          </div>
+          <div class="bucket" style="margin-top:10px">
+            <h4>3. URL과 anon key 복사</h4>
+            <p class="note">Project Settings → API에서 Project URL과 anon public key를 복사해 이 설정 탭에 넣습니다.</p>
           </div>
         </section>
       </div>
@@ -177,140 +202,76 @@
 
     <section id="tab-guide" class="tabPage hidden">
       <div class="panel">
-        <h2>설치 가이드 요약</h2>
+        <h2>운영 가이드</h2>
         <div class="bucket">
-          <h4>1. Google Sheets 만들기</h4>
-          <p class="note">시트 이름을 <b>Posts</b>로 만들고, 첫 행에 필수 열 이름을 넣습니다.</p>
+          <h4>기본 운영</h4>
+          <p class="note">사이트는 공개 글만 보여주고, 실제 문의는 오픈카톡/디시 글 링크로 넘깁니다. 문제 글은 작성자가 토큰으로 숨기거나, 관리자가 Supabase Table Editor에서 status를 숨김으로 바꾸면 됩니다.</p>
         </div>
         <div class="bucket" style="margin-top:10px">
-          <h4>2. Apps Script 붙여넣기</h4>
-          <p class="note">이 zip 안의 <b>Code.gs</b> 내용을 Apps Script에 붙여넣고, SHEET_ID를 본인 시트 ID로 바꿉니다. 배포는 웹앱으로 진행합니다.</p>
+          <h4>관리자 주의</h4>
+          <p class="note">프론트에는 anon key만 넣으세요. service_role key는 서버 전용 비밀키라서 GitHub Pages, HTML, JS에 절대 넣으면 안 됩니다.</p>
         </div>
         <div class="bucket" style="margin-top:10px">
-          <h4>3. 시트 CSV 게시</h4>
-          <p class="note">Google Sheets에서 웹에 게시한 CSV URL을 사이트 설정 탭에 넣습니다.</p>
-        </div>
-        <div class="bucket" style="margin-top:10px">
-          <h4>4. GitHub Pages 배포</h4>
-          <p class="note">이 파일을 index.html로 올리면 됩니다. 사용자는 사이트에서 글을 등록하고, 문의는 오픈카톡/디시 링크로 이동합니다.</p>
+          <h4>다음 개발 후보</h4>
+          <p class="note">이미지 업로드용 Supabase Storage, 신고 테이블, 관리자 페이지, 금칙어 필터, IP/속도 제한용 Edge Function, 캐릭터명 자동완성, 인기 태그 랭킹.</p>
         </div>
       </div>
     </section>
   </main>
 </div>
+
+<dialog id="tokenDialog">
+  <div class="modal">
+    <h2>글 등록 완료</h2>
+    <p class="note">아래 수정 토큰은 지금 한 번만 보여줍니다. 글 수정/완료/숨김 처리에 필요합니다.</p>
+    <label>글 ID</label>
+    <div class="tokenBox" id="createdId"></div>
+    <label>수정 토큰</label>
+    <div class="tokenBox" id="createdToken"></div>
+    <div class="actions">
+      <button class="btn green" id="copyToken">ID+토큰 복사</button>
+      <button class="btn" id="closeToken">확인</button>
+    </div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast">완료</div>
 
 <script>
-const CONFIG_KEY = "goods_trade_sheet_config_v1";
-const LOCAL_KEY = "goods_trade_local_fallback_v1";
+const CONFIG_KEY = "goods_trade_supabase_config_v1";
+const OWNED_TOKENS_KEY = "goods_trade_owned_tokens_v1";
 
 const samplePosts = [
-  {id:"sample_001",createdAt:new Date(Date.now()-86400000*2).toISOString(),nickname:"교환러A",title:"정글포켓 아크릴로 레드디자이어 굿즈 구함",status:"교환중",tradeMethod:"교환",haveText:"정글포켓 아크릴 스탠드 / 정글포켓 / 아크릴 / 미개봉\n아그네스 타키온 캔뱃지 / 아그네스 타키온 / 캔뱃지 / 개봉",wantText:"레드디자이어 굿즈 / 레드디자이어 / 무관\n맨하탄 카페 아크릴 / 맨하탄 카페 / 아크릴",tags:"#우마무스메 #정글포켓 #레드디자이어 #택배가능 #서울직거래",location:"서울 강동 / 택배 가능",contactType:"dc",contactLink:"https://gall.dcinside.com/",imageUrl:"",note:"상태 좋은 레드디자이어 굿즈 우선. 자세한 문의는 디시 글 댓글로 주세요."},
-  {id:"sample_002",createdAt:new Date(Date.now()-86400000).toISOString(),nickname:"나눔러B",title:"캔뱃지 여러 개 나눔 또는 소소한 교환",status:"교환중",tradeMethod:"교환/나눔",haveText:"네오유니버스 캔뱃지 / 네오유니버스 / 캔뱃지 / 미개봉\n사토노 다이아몬드 포토카드 / 사토노 다이아몬드 / 포토카드 / 미개봉",wantText:"아무 우마무스메 스티커 / 무관 / 스티커",tags:"#나눔 #캔뱃지 #포카 #택배가능",location:"전국 택배",contactType:"kakao",contactLink:"https://open.kakao.com/",imageUrl:"",note:"배송비만 부담하면 나눔 가능. 교환은 스티커류면 좋습니다."}
+  {id:"sample_001",created_at:new Date(Date.now()-86400000*2).toISOString(),nickname:"교환러A",title:"정글포켓 아크릴로 레드디자이어 굿즈 구함",status:"교환중",trade_method:"교환",have_items:[{name:"정글포켓 아크릴 스탠드",character:"정글포켓",type:"아크릴",condition:"미개봉"},{name:"아그네스 타키온 캔뱃지",character:"아그네스 타키온",type:"캔뱃지",condition:"개봉"}],want_items:[{name:"레드디자이어 굿즈",character:"레드디자이어",type:"무관",condition:""},{name:"맨하탄 카페 아크릴",character:"맨하탄 카페",type:"아크릴",condition:""}],tags:["우마무스메","정글포켓","레드디자이어","택배가능","서울직거래"],location:"서울 강동 / 택배 가능",contact_type:"dc",contact_link:"https://gall.dcinside.com/",image_url:"",note:"상태 좋은 레드디자이어 굿즈 우선. 자세한 문의는 디시 글 댓글로 주세요."},
+  {id:"sample_002",created_at:new Date(Date.now()-86400000).toISOString(),nickname:"나눔러B",title:"캔뱃지 여러 개 나눔 또는 소소한 교환",status:"교환중",trade_method:"교환/나눔",have_items:[{name:"네오유니버스 캔뱃지",character:"네오유니버스",type:"캔뱃지",condition:"미개봉"},{name:"사토노 다이아몬드 포토카드",character:"사토노 다이아몬드",type:"포토카드",condition:"미개봉"}],want_items:[{name:"아무 우마무스메 스티커",character:"무관",type:"스티커",condition:""}],tags:["나눔","캔뱃지","포카","택배가능"],location:"전국 택배",contact_type:"kakao",contact_link:"https://open.kakao.com/",image_url:"",note:"배송비만 부담하면 나눔 가능. 교환은 스티커류면 좋습니다."}
 ];
 
 let posts = [];
+let db = null;
 let sourceMode = "sample";
+let lastCreated = null;
 
-function getConfig(){
-  try{return JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}")}catch(e){return{}}
-}
+function getConfig(){try{return JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}")}catch(e){return{}}}
 function setConfig(c){localStorage.setItem(CONFIG_KEY,JSON.stringify(c))}
+function getOwnedTokens(){try{return JSON.parse(localStorage.getItem(OWNED_TOKENS_KEY)||"{}")}catch(e){return{}}}
+function saveOwnedToken(id, token){const m=getOwnedTokens();m[id]=token;localStorage.setItem(OWNED_TOKENS_KEY,JSON.stringify(m))}
+function getClient(){
+  const cfg=getConfig();
+  if(!cfg.url || !cfg.anonKey || !window.supabase) return null;
+  if(!db || db.__url !== cfg.url){
+    db = window.supabase.createClient(cfg.url, cfg.anonKey);
+    db.__url = cfg.url;
+  }
+  return db;
+}
 function normalize(s){return String(s||"").toLowerCase().replace(/[()[\]{}'"`.,:;!?]/g," ").replace(/\s+/g," ").trim()}
 function splitTokens(s){return normalize(s).split(/[\s/#,|·+_-]+/).map(x=>x.trim()).filter(Boolean)}
 function parseTags(s){return Array.from(new Set(String(s||"").split(/[\s,]+/).map(t=>t.replace(/^#/,"").trim()).filter(Boolean)))}
 function inferType(s){const t=normalize(s);const pairs=[["아크릴","아크릴"],["스탠드","아크릴"],["캔뱃지","캔뱃지"],["캔배지","캔뱃지"],["뱃지","캔뱃지"],["키링","키링"],["인형","인형"],["누이","인형"],["포토카드","포토카드"],["포카","포토카드"],["스티커","스티커"],["클리어파일","클리어파일"],["카드","카드"],["특전","특전"]];for(const [k,v] of pairs) if(t.includes(k)) return v;return"기타"}
 function inferCharacter(s){return String(s||"").replace(/(아크릴|스탠드|캔뱃지|캔배지|뱃지|키링|인형|누이|포토카드|포카|스티커|클리어파일|특전|굿즈)/g,"").trim()||"미분류"}
 function parseItems(text){return String(text||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split(/[\/|]/).map(x=>x.trim()).filter(Boolean);return{name:p[0]||line,character:p[1]||inferCharacter(p[0]||line),type:p[2]||inferType(p[0]||line),condition:p[3]||""}})}
-function enrichPost(row){
-  return {
-    id: row.id || ("post_"+Math.random().toString(36).slice(2)),
-    createdAt: row.createdAt || new Date().toISOString(),
-    nickname: row.nickname || "",
-    title: row.title || "",
-    status: row.status || "교환중",
-    tradeMethod: row.tradeMethod || "교환",
-    haveText: row.haveText || "",
-    wantText: row.wantText || "",
-    have: parseItems(row.haveText || ""),
-    want: parseItems(row.wantText || ""),
-    tags: parseTags(row.tags || ""),
-    location: row.location || "",
-    contactType: row.contactType || "dc",
-    contactLink: row.contactLink || "",
-    imageUrl: row.imageUrl || "",
-    note: row.note || ""
-  }
-}
-function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
-function showToast(msg){const t=document.querySelector("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1700)}
-function parseCSV(text){
-  const rows=[];let row=[],cur="",q=false;
-  for(let i=0;i<text.length;i++){
-    const c=text[i],n=text[i+1];
-    if(q){
-      if(c==='"'&&n==='"'){cur+='"';i++}
-      else if(c==='"'){q=false}
-      else cur+=c
-    }else{
-      if(c==='"') q=true;
-      else if(c===','){row.push(cur);cur=""}
-      else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur=""}
-      else if(c==='\r'){}
-      else cur+=c
-    }
-  }
-  row.push(cur);rows.push(row);
-  return rows.filter(r=>r.some(x=>String(x).trim()!==""));
-}
-function rowsToObjects(rows){
-  const headers=(rows[0]||[]).map(h=>String(h).trim());
-  return rows.slice(1).map(r=>{
-    const obj={};headers.forEach((h,i)=>obj[h]=r[i]||"");return obj;
-  }).filter(o=>o.title||o.nickname||o.haveText||o.wantText);
-}
-async function loadFromSheet(){
-  const cfg=getConfig();
-  if(!cfg.sheetCsvUrl){
-    const local = localStorage.getItem(LOCAL_KEY);
-    posts = (local ? JSON.parse(local) : samplePosts).map(enrichPost);
-    sourceMode = local ? "local" : "sample";
-    updateSyncState();
-    updateStats();renderCards();
-    return;
-  }
-  try{
-    updateSyncState("시트 불러오는 중...");
-    const url = cfg.sheetCsvUrl + (cfg.sheetCsvUrl.includes("?") ? "&" : "?") + "_=" + Date.now();
-    const res = await fetch(url);
-    if(!res.ok) throw new Error("CSV fetch failed");
-    const text = await res.text();
-    const objs = rowsToObjects(parseCSV(text));
-    posts = objs.map(enrichPost).filter(p=>p.status!=="숨김");
-    sourceMode = "sheet";
-    updateSyncState("Google Sheets 연결됨");
-    updateStats();renderCards();
-    showToast("시트 데이터를 불러왔습니다.");
-  }catch(e){
-    sourceMode = "error";
-    updateSyncState("시트 읽기 실패: URL/게시 설정 확인");
-    showToast("시트 읽기 실패");
-  }
-}
-function updateSyncState(msg){
-  const el=document.querySelector("#syncState");
-  if(msg){el.textContent=msg;return}
-  if(sourceMode==="sheet") el.textContent="Google Sheets 연결됨";
-  else if(sourceMode==="local") el.textContent="localStorage 임시 저장 모드";
-  else if(sourceMode==="error") el.textContent="시트 연결 오류";
-  else el.textContent="샘플 데이터 모드";
-}
-function saveLocalFallback(){
-  localStorage.setItem(LOCAL_KEY,JSON.stringify(posts.map(p=>({
-    id:p.id,createdAt:p.createdAt,nickname:p.nickname,title:p.title,status:p.status,tradeMethod:p.tradeMethod,haveText:p.haveText,wantText:p.wantText,tags:(p.tags||[]).map(t=>"#"+t).join(" "),location:p.location,contactType:p.contactType,contactLink:p.contactLink,imageUrl:p.imageUrl,note:p.note
-  }))));
-}
-function postSearchBlob(p){return normalize([p.nickname,p.title,p.status,p.tradeMethod,p.location,p.note,...(p.tags||[]),...(p.have||[]).flatMap(i=>[i.name,i.character,i.type,i.condition]),...(p.want||[]).flatMap(i=>[i.name,i.character,i.type,i.condition])].join(" "))}
+function itemsToText(items){return (items||[]).map(i=>[i.name,i.character,i.type,i.condition].filter(Boolean).join(" / ")).join("\n")}
+function postSearchBlob(p){return normalize([p.nickname,p.title,p.status,p.trade_method,p.location,p.note,...(p.tags||[]),...(p.have_items||[]).flatMap(i=>[i.name,i.character,i.type,i.condition]),...(p.want_items||[]).flatMap(i=>[i.name,i.character,i.type,i.condition])].join(" "))}
 function itemText(i){return[i.name,i.character,i.type,i.condition].filter(Boolean).join(" ")}
 function matchText(a,b){
   const A=splitTokens(typeof a==="string"?a:itemText(a));const B=splitTokens(typeof b==="string"?b:itemText(b));if(!A.length||!B.length)return 0;
@@ -323,97 +284,246 @@ function bestCrossScore(A,B){let best={score:0,a:null,b:null};for(const a of A)f
 function calculateMatches(myHaveText,myWantText,myTagsText){
   const myHave=parseItems(myHaveText),myWant=parseItems(myWantText),myTags=parseTags(myTagsText).map(normalize);
   return posts.filter(p=>p.status!=="완료"&&p.status!=="숨김").map(p=>{
-    const give=bestCrossScore(myHave,p.want||[]),receive=bestCrossScore(myWant,p.have||[]),tagOverlap=(p.tags||[]).filter(t=>myTags.includes(normalize(t)));
+    const give=bestCrossScore(myHave,p.want_items||[]),receive=bestCrossScore(myWant,p.have_items||[]),tagOverlap=(p.tags||[]).filter(t=>myTags.includes(normalize(t)));
     let score=give.score+receive.score+tagOverlap.length*8;if(give.score>=60&&receive.score>=60)score+=80;else if(give.score>=60||receive.score>=60)score+=25;
     return{post:p,score,give,receive,tagOverlap}
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score)
 }
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
+function showToast(msg){const t=document.querySelector("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)}
+function updateSyncState(msg){
+  const el=document.querySelector("#syncState");
+  if(msg){el.textContent=msg;return}
+  if(sourceMode==="supabase") el.textContent="Supabase 연결됨";
+  else if(sourceMode==="error") el.textContent="Supabase 연결 오류";
+  else el.textContent="샘플 모드";
+}
+function updateStats(){document.querySelector("#statPosts").textContent=posts.length;document.querySelector("#statItems").textContent=posts.reduce((n,p)=>n+(p.have_items||[]).length,0);document.querySelector("#statLive").textContent=posts.filter(p=>p.status!=="완료"&&p.status!=="숨김").length}
+async function loadData(){
+  const client=getClient();
+  if(!client){
+    posts = samplePosts.slice();
+    sourceMode = "sample";
+    updateSyncState();updateStats();renderCards();
+    return;
+  }
+  try{
+    updateSyncState("Supabase 불러오는 중...");
+    const {data,error} = await client
+      .from("goods_posts_public")
+      .select("*")
+      .order("created_at",{ascending:false});
+    if(error) throw error;
+    posts = (data||[]).map(p=>({
+      ...p,
+      have_items: Array.isArray(p.have_items) ? p.have_items : [],
+      want_items: Array.isArray(p.want_items) ? p.want_items : [],
+      tags: Array.isArray(p.tags) ? p.tags : []
+    }));
+    sourceMode = "supabase";
+    updateSyncState();updateStats();renderCards();
+    showToast("Supabase 데이터를 불러왔습니다.");
+  }catch(e){
+    console.error(e);
+    sourceMode = "error";
+    updateSyncState("연결 실패: SQL/URL/anon key 확인");
+    showToast("Supabase 연결 실패");
+  }
+}
 function linkLabel(type){if(type==="kakao")return"오픈카톡 문의";if(type==="dc")return"디시 글 보기";return"문의 링크"}
 function cardHtml(p,match=null){
-  const have=(p.have||[]).map(i=>`<div class="item"><span class="itemName">${escapeHtml(i.name)}</span><span class="tag char">${escapeHtml(i.character||"미분류")}</span><span class="tag type">${escapeHtml(i.type||"기타")}</span>${i.condition?`<span class="tag cond">${escapeHtml(i.condition)}</span>`:""}</div>`).join("");
-  const want=(p.want||[]).map(i=>`<div class="item"><span class="itemName">${escapeHtml(i.name)}</span><span class="tag char">${escapeHtml(i.character||"미분류")}</span><span class="tag type">${escapeHtml(i.type||"무관")}</span></div>`).join("");
+  const have=(p.have_items||[]).map(i=>`<div class="item"><span class="itemName">${escapeHtml(i.name)}</span><span class="tag char">${escapeHtml(i.character||"미분류")}</span><span class="tag type">${escapeHtml(i.type||"기타")}</span>${i.condition?`<span class="tag cond">${escapeHtml(i.condition)}</span>`:""}</div>`).join("");
+  const want=(p.want_items||[]).map(i=>`<div class="item"><span class="itemName">${escapeHtml(i.name)}</span><span class="tag char">${escapeHtml(i.character||"미분류")}</span><span class="tag type">${escapeHtml(i.type||"무관")}</span></div>`).join("");
   const tags=(p.tags||[]).map(t=>`<span class="tag">#${escapeHtml(t)}</span>`).join("");
-  const img=p.imageUrl?`<div style="margin:12px 0"><img src="${escapeHtml(p.imageUrl)}" style="max-width:100%;border-radius:14px;border:1px solid var(--line)" onerror="this.style.display='none'"></div>`:"";
+  const img=p.image_url?`<div style="margin:12px 0"><img src="${escapeHtml(p.image_url)}" style="max-width:100%;border-radius:14px;border:1px solid var(--line)" onerror="this.style.display='none'"></div>`:"";
   const matchReason=match?`<div class="reason"><b>매칭 이유</b><br>내가 줄 수 있는 후보: ${match.give.a?escapeHtml(itemText(match.give.a)):"없음"} → 상대 희망 ${match.give.b?escapeHtml(itemText(match.give.b)):"없음"}<br>내가 받고 싶은 후보: ${match.receive.a?escapeHtml(itemText(match.receive.a)):"없음"} ← 상대 보유 ${match.receive.b?escapeHtml(itemText(match.receive.b)):"없음"}<br>겹치는 태그: ${match.tagOverlap.length?match.tagOverlap.map(t=>"#"+escapeHtml(t)).join(" "):"없음"}</div>`:"";
+  const idShort = String(p.id).slice(0,8);
   return `<article class="card ${match?"matchCard":""}">
-    <div class="cardTop"><div><p class="title">${escapeHtml(p.title)}</p><div class="meta"><span>작성자: ${escapeHtml(p.nickname)}</span><span>${new Date(p.createdAt).toLocaleString("ko-KR")}</span><span>${escapeHtml(p.location||"지역 미기입")}</span></div></div>${match?`<div class="score">${Math.round(match.score)}점</div>`:""}</div>
-    <div class="pillLine"><span class="badge ${p.status==="완료"?"done":"live"}">${escapeHtml(p.status)}</span><span class="badge">${escapeHtml(p.tradeMethod)}</span>${sourceMode==="sheet"?`<span class="badge sheet">시트</span>`:""}${(p.tradeMethod||"").includes("나눔")||(p.tags||[]).some(t=>/나눔|무료/.test(t))?`<span class="badge hot">나눔 포함</span>`:""}</div>
+    <div class="cardTop"><div><p class="title">${escapeHtml(p.title)}</p><div class="meta"><span>작성자: ${escapeHtml(p.nickname)}</span><span>${new Date(p.created_at).toLocaleString("ko-KR")}</span><span>${escapeHtml(p.location||"지역 미기입")}</span><span>ID: ${escapeHtml(idShort)}</span></div></div>${match?`<div class="score">${Math.round(match.score)}점</div>`:""}</div>
+    <div class="pillLine"><span class="badge ${p.status==="완료"?"done":"live"}">${escapeHtml(p.status)}</span><span class="badge">${escapeHtml(p.trade_method)}</span>${sourceMode==="supabase"?`<span class="badge db">DB</span>`:""}${(p.trade_method||"").includes("나눔")||(p.tags||[]).some(t=>/나눔|무료/.test(t))?`<span class="badge hot">나눔 포함</span>`:""}</div>
     ${img}
     <div class="split"><div class="bucket"><h4>보유 굿즈</h4>${have||`<p class="small">보유 굿즈 없음</p>`}</div><div class="bucket"><h4>원하는 굿즈</h4>${want||`<p class="small">희망 굿즈 없음</p>`}</div></div>
     <div>${tags}</div>${p.note?`<p class="note">${escapeHtml(p.note)}</p>`:""}${matchReason}
-    <div class="actions"><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${escapeHtml(p.contactLink)}">${linkLabel(p.contactType)}</a></div>
+    <div class="actions">
+      <a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${escapeHtml(p.contact_link)}">${linkLabel(p.contact_type)}</a>
+      <button class="btn gray" onclick="copyId('${p.id}')">ID 복사</button>
+      <button class="btn warn" onclick="editPost('${p.id}')">수정</button>
+      <button class="btn green" onclick="quickStatus('${p.id}','완료')">완료 처리</button>
+      <button class="btn red" onclick="hidePost('${p.id}')">숨김</button>
+      <button class="btn red" onclick="adminDeletePost('${p.id}')">관리자 삭제</button>
+    </div>
   </article>`
 }
 function renderCards(){
   const q=normalize(document.querySelector("#searchInput").value),method=document.querySelector("#methodFilter").value,status=document.querySelector("#statusFilter").value,sort=document.querySelector("#sortFilter").value;
-  let list=posts.filter(p=>{const okQ=!q||postSearchBlob(p).includes(q);const okM=!method||(p.tradeMethod||"").includes(method)||(p.tags||[]).includes(method);const okS=!status||p.status===status;return okQ&&okM&&okS});
-  if(sort==="new")list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));if(sort==="old")list.sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));if(sort==="many")list.sort((a,b)=>(b.have||[]).length-(a.have||[]).length);
+  let list=posts.filter(p=>{const okQ=!q||postSearchBlob(p).includes(q);const okM=!method||(p.trade_method||"").includes(method)||(p.tags||[]).includes(method);const okS=!status||p.status===status;return okQ&&okM&&okS});
+  if(sort==="new")list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));if(sort==="old")list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));if(sort==="many")list.sort((a,b)=>(b.have_items||[]).length-(a.have_items||[]).length);
   document.querySelector("#cards").innerHTML=list.length?list.map(p=>cardHtml(p)).join(""):`<div class="empty">조건에 맞는 글이 없습니다.</div>`;
 }
-function updateStats(){document.querySelector("#statPosts").textContent=posts.length;document.querySelector("#statItems").textContent=posts.reduce((n,p)=>n+(p.have||[]).length,0);document.querySelector("#statLive").textContent=posts.filter(p=>p.status!=="완료"&&p.status!=="숨김").length}
 function switchTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".tabPage").forEach(p=>p.classList.add("hidden"));document.querySelector("#tab-"+tab).classList.remove("hidden");if(tab==="browse")renderCards()}
-function resetForm(){document.querySelector("#postForm").reset()}
-async function submitToAppsScript(payload){
-  const cfg=getConfig();
-  if(!cfg.appsScriptUrl) return false;
-  const body = new URLSearchParams();
-  body.set("action","create");
-  if(cfg.adminKey) body.set("adminKey", cfg.adminKey);
-  for(const [k,v] of Object.entries(payload)) body.set(k, v ?? "");
-  await fetch(cfg.appsScriptUrl, {method:"POST", mode:"no-cors", body});
-  return true;
+function resetForm(){
+  document.querySelector("#postForm").reset();
+  document.querySelector("#editId").value="";
+  document.querySelector("#formTitle").textContent="굿즈 글 등록";
+  document.querySelector("#saveButton").textContent="등록 저장";
+}
+function collectPayload(){
+  return {
+    p_nickname:document.querySelector("#nickname").value.trim(),
+    p_title:document.querySelector("#title").value.trim(),
+    p_status:document.querySelector("#status").value,
+    p_trade_method:document.querySelector("#tradeMethod").value,
+    p_have_items:parseItems(document.querySelector("#haveText").value),
+    p_want_items:parseItems(document.querySelector("#wantText").value),
+    p_tags:parseTags(document.querySelector("#tags").value),
+    p_location:document.querySelector("#location").value.trim(),
+    p_contact_type:document.querySelector("#contactType").value,
+    p_contact_link:document.querySelector("#contactLink").value.trim(),
+    p_image_url:document.querySelector("#imageUrl").value.trim(),
+    p_note:document.querySelector("#note").value.trim()
+  };
+}
+async function createPost(payload){
+  const client=getClient();
+  if(!client){showToast("Supabase 설정이 필요합니다.");switchTab("settings");return}
+  const {data,error} = await client.rpc("create_goods_post", payload);
+  if(error) throw error;
+  if(!data || !data.ok) throw new Error(data?.error || "등록 실패");
+  saveOwnedToken(data.id, data.edit_token);
+  lastCreated = data;
+  document.querySelector("#createdId").textContent = data.id;
+  document.querySelector("#createdToken").textContent = data.edit_token;
+  document.querySelector("#tokenDialog").showModal();
+}
+async function updatePost(id, token, payload){
+  const client=getClient();
+  if(!client){showToast("Supabase 설정이 필요합니다.");switchTab("settings");return}
+  const {data,error} = await client.rpc("update_goods_post", {p_id:id, p_edit_token:token, ...payload});
+  if(error) throw error;
+  if(!data || !data.ok) throw new Error(data?.error || "수정 실패");
+}
+async function updateStatus(id, token, status){
+  const client=getClient();
+  if(!client){showToast("Supabase 설정이 필요합니다.");switchTab("settings");return}
+  const {data,error} = await client.rpc("update_goods_post_status", {p_id:id, p_edit_token:token, p_status:status});
+  if(error) throw error;
+  if(!data || !data.ok) throw new Error(data?.error || "상태 변경 실패");
+}
+async function softDelete(id, token){
+  const client=getClient();
+  if(!client){showToast("Supabase 설정이 필요합니다.");switchTab("settings");return}
+  const {data,error} = await client.rpc("hide_goods_post", {p_id:id, p_edit_token:token});
+  if(error) throw error;
+  if(!data || !data.ok) throw new Error(data?.error || "숨김 실패");
+}
+function tokenFor(id){
+  const saved = getOwnedTokens()[id] || "";
+  return saved || prompt("수정 토큰을 입력하세요.") || "";
+}
+window.copyId = async function(id){
+  await navigator.clipboard.writeText(id);
+  showToast("글 ID를 복사했습니다.");
+}
+window.editPost = function(id){
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  switchTab("register");
+  document.querySelector("#editId").value=p.id;
+  document.querySelector("#editToken").value=getOwnedTokens()[id]||"";
+  document.querySelector("#nickname").value=p.nickname||"";
+  document.querySelector("#title").value=p.title||"";
+  document.querySelector("#status").value=p.status||"교환중";
+  document.querySelector("#tradeMethod").value=p.trade_method||"교환";
+  document.querySelector("#haveText").value=itemsToText(p.have_items);
+  document.querySelector("#wantText").value=itemsToText(p.want_items);
+  document.querySelector("#tags").value=(p.tags||[]).map(t=>"#"+t).join(" ");
+  document.querySelector("#location").value=p.location||"";
+  document.querySelector("#contactType").value=p.contact_type||"dc";
+  document.querySelector("#contactLink").value=p.contact_link||"";
+  document.querySelector("#imageUrl").value=p.image_url||"";
+  document.querySelector("#note").value=p.note||"";
+  document.querySelector("#formTitle").textContent="굿즈 글 수정";
+  document.querySelector("#saveButton").textContent="수정 저장";
+  showToast("수정 모드로 불러왔습니다.");
+}
+window.quickStatus = async function(id,status){
+  try{
+    const token=tokenFor(id);if(!token)return;
+    await updateStatus(id, token, status);
+    showToast("상태를 변경했습니다.");
+    await loadData();
+  }catch(e){console.error(e);showToast("토큰이 틀렸거나 변경 실패");}
+}
+async function adminDeletePostDb(id, adminKey){
+  const client=getClient();
+  if(!client){showToast("Supabase 설정이 필요합니다.");switchTab("settings");return}
+  const {data,error} = await client.rpc("admin_delete_goods_post", {p_id:id, p_admin_key:adminKey});
+  if(error) throw error;
+  if(!data || !data.ok) throw new Error(data?.error || "관리자 삭제 실패");
+}
+window.adminDeletePost = async function(id){
+  try{
+    const cfg=getConfig();
+    const adminKey = cfg.adminKey || prompt("관리자 키를 입력하세요.");
+    if(!adminKey) return;
+    if(!confirm("관리자 권한으로 이 글을 DB에서 완전히 삭제할까요?")) return;
+    await adminDeletePostDb(id, adminKey);
+    showToast("관리자 삭제 완료");
+    await loadData();
+  }catch(e){
+    console.error(e);
+    showToast("관리자 키가 틀렸거나 삭제 실패");
+  }
+}
+window.hidePost = async function(id){
+  try{
+    if(!confirm("이 글을 숨김 처리할까요?")) return;
+    const token=tokenFor(id);if(!token)return;
+    await softDelete(id, token);
+    showToast("숨김 처리했습니다.");
+    await loadData();
+  }catch(e){console.error(e);showToast("토큰이 틀렸거나 숨김 실패");}
 }
 document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.tab)));
 ["searchInput","methodFilter","statusFilter","sortFilter"].forEach(id=>document.querySelector("#"+id).addEventListener("input",renderCards));
-document.querySelector("#reloadSheet").addEventListener("click",loadFromSheet);
+document.querySelector("#reloadData").addEventListener("click",loadData);
 document.querySelector("#resetForm").addEventListener("click",resetForm);
 document.querySelector("#postForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const payload = {
-    id:"post_"+Date.now().toString(36),
-    createdAt:new Date().toISOString(),
-    nickname:document.querySelector("#nickname").value.trim(),
-    title:document.querySelector("#title").value.trim(),
-    status:document.querySelector("#status").value,
-    tradeMethod:document.querySelector("#tradeMethod").value,
-    haveText:document.querySelector("#haveText").value.trim(),
-    wantText:document.querySelector("#wantText").value.trim(),
-    tags:document.querySelector("#tags").value.trim(),
-    location:document.querySelector("#location").value.trim(),
-    contactType:document.querySelector("#contactType").value,
-    contactLink:document.querySelector("#contactLink").value.trim(),
-    imageUrl:document.querySelector("#imageUrl").value.trim(),
-    note:document.querySelector("#note").value.trim()
-  };
-  if(!payload.contactLink.startsWith("http")){showToast("연락 링크는 http 또는 https로 시작해야 합니다.");return}
+  const payload=collectPayload();
+  if(!payload.p_contact_link.startsWith("http")){showToast("연락 링크는 http 또는 https로 시작해야 합니다.");return}
+  const id=document.querySelector("#editId").value;
+  const token=document.querySelector("#editToken").value.trim();
   try{
-    const sent = await submitToAppsScript(payload);
-    if(sent){
-      showToast("시트 등록 요청을 보냈습니다.");
-      resetForm();
-      setTimeout(loadFromSheet, 1500);
-      switchTab("browse");
+    if(id){
+      if(!token){showToast("수정 토큰이 필요합니다.");return}
+      await updatePost(id, token, payload);
+      saveOwnedToken(id, token);
+      showToast("수정했습니다.");
     }else{
-      posts.unshift(enrichPost(payload));
-      saveLocalFallback();
-      updateStats();renderCards();
-      showToast("Apps Script URL이 없어 임시 저장했습니다.");
-      resetForm();switchTab("browse");
+      await createPost(payload);
+      showToast("등록했습니다.");
     }
-  }catch(err){
-    showToast("등록 실패: Apps Script 설정 확인");
-  }
+    resetForm();
+    await loadData();
+    switchTab("browse");
+  }catch(err){console.error(err);showToast(err.message || "저장 실패");}
 });
 document.querySelector("#runMatch").addEventListener("click",()=>{
   const results=calculateMatches(document.querySelector("#myHave").value,document.querySelector("#myWant").value,document.querySelector("#myTags").value);
   document.querySelector("#matchResults").innerHTML=results.length?results.map(r=>cardHtml(r.post,r)).join(""):`<div class="empty">매칭되는 글이 없습니다.</div>`;
 });
 document.querySelector("#fillExample").addEventListener("click",()=>{document.querySelector("#myHave").value="레드디자이어 키링 / 레드디자이어 / 키링\n맨하탄 카페 아크릴 / 맨하탄 카페 / 아크릴";document.querySelector("#myWant").value="정글포켓 아크릴 / 정글포켓 / 아크릴\n타키온 캔뱃지 / 아그네스 타키온 / 캔뱃지";document.querySelector("#myTags").value="#택배가능 #서울직거래 #우마무스메";showToast("예시를 입력했습니다.")});
-document.querySelector("#saveConfig").addEventListener("click",()=>{setConfig({sheetCsvUrl:document.querySelector("#sheetCsvUrl").value.trim(),appsScriptUrl:document.querySelector("#appsScriptUrl").value.trim(),adminKey:document.querySelector("#adminKey").value.trim()});showToast("설정을 저장했습니다.");loadFromSheet()});
-document.querySelector("#clearConfig").addEventListener("click",()=>{localStorage.removeItem(CONFIG_KEY);document.querySelector("#sheetCsvUrl").value="";document.querySelector("#appsScriptUrl").value="";document.querySelector("#adminKey").value="";showToast("설정을 지웠습니다.");loadFromSheet()});
-document.querySelector("#testLoad").addEventListener("click",loadFromSheet);
-function initConfigInputs(){const c=getConfig();document.querySelector("#sheetCsvUrl").value=c.sheetCsvUrl||"";document.querySelector("#appsScriptUrl").value=c.appsScriptUrl||"";document.querySelector("#adminKey").value=c.adminKey||""}
-initConfigInputs();loadFromSheet();
+document.querySelector("#saveConfig").addEventListener("click",()=>{setConfig({url:document.querySelector("#supabaseUrl").value.trim(),anonKey:document.querySelector("#supabaseAnonKey").value.trim(),adminKey:document.querySelector("#adminKey").value.trim()});db=null;showToast("설정을 저장했습니다.");loadData()});
+document.querySelector("#clearConfig").addEventListener("click",()=>{localStorage.removeItem(CONFIG_KEY);db=null;document.querySelector("#supabaseUrl").value="";document.querySelector("#supabaseAnonKey").value="";document.querySelector("#adminKey").value="";showToast("설정을 지웠습니다.");loadData()});
+document.querySelector("#testConnection").addEventListener("click",loadData);
+document.querySelector("#closeToken").addEventListener("click",()=>document.querySelector("#tokenDialog").close());
+document.querySelector("#copyToken").addEventListener("click",async()=>{
+  if(!lastCreated) return;
+  await navigator.clipboard.writeText(`글 ID: ${lastCreated.id}\n수정 토큰: ${lastCreated.edit_token}`);
+  showToast("ID와 토큰을 복사했습니다.");
+});
+function initConfigInputs(){const c=getConfig();document.querySelector("#supabaseUrl").value=c.url||"";document.querySelector("#supabaseAnonKey").value=c.anonKey||"";document.querySelector("#adminKey").value=c.adminKey||""}
+initConfigInputs();loadData();
 </script>
 </body>
 </html>
