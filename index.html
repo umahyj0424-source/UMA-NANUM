@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>굿즈 교환·나눔 보드 - Google Sheets 연동형</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;--panel:#fff;--ink:#172033;--muted:#667085;--line:#dfe3eb;
+      --accent:#4f46e5;--accent2:#16a34a;--danger:#dc2626;--warn:#f59e0b;
+      --soft:#eef2ff;--green:#ecfdf3;--shadow:0 14px 32px rgba(31,41,55,.08);--r:18px;
+    }
+    *{box-sizing:border-box}body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;background:radial-gradient(circle at 0 0,rgba(79,70,229,.16),transparent 32%),radial-gradient(circle at 90% 8%,rgba(22,163,74,.13),transparent 30%),var(--bg);color:var(--ink)}
+    .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 60px}
+    .hero,.panel,.card{background:rgba(255,255,255,.92);border:1px solid rgba(223,227,235,.92);box-shadow:var(--shadow);border-radius:var(--r)}
+    header{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-bottom:16px}.hero{padding:28px}.hero h1{font-size:34px;line-height:1.15;margin:0 0 10px}.hero p{margin:0;color:var(--muted);line-height:1.65}
+    .side{padding:20px}.notice{font-size:13px;line-height:1.6;border:1px solid #fed7aa;background:#fff7ed;color:#9a3412;border-radius:14px;padding:12px;margin-top:10px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.stat{border:1px solid var(--line);background:#f8fafc;border-radius:14px;padding:12px}.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--muted)}
+    .tabs{position:sticky;top:0;z-index:10;display:flex;gap:8px;overflow:auto;padding:10px;margin:18px 0;background:rgba(246,247,251,.78);backdrop-filter:blur(10px);border:1px solid rgba(223,227,235,.75);border-radius:18px}.tab{border:0;background:transparent;color:var(--muted);font-weight:900;padding:11px 15px;border-radius:13px;cursor:pointer;white-space:nowrap}.tab.active{background:#111827;color:#fff}
+    .grid{display:grid;grid-template-columns:390px 1fr;gap:18px;align-items:start}.panel{padding:18px}.panel h2{margin:0 0 12px;font-size:21px}.panel h3{margin:18px 0 8px;font-size:15px}
+    label{display:block;margin:12px 0 6px;font-size:13px;font-weight:900;color:#344054}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);padding:12px 13px;font-size:14px;outline:none}textarea{min-height:86px;resize:vertical;line-height:1.55}input:focus,textarea:focus,select:focus{border-color:rgba(79,70,229,.55);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toolbar{display:grid;grid-template-columns:1.3fr .65fr .65fr .65fr;gap:10px;margin-bottom:12px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.hint,.small{font-size:12px;color:var(--muted);line-height:1.55}
+    .btn{border:0;border-radius:13px;padding:11px 14px;font-weight:950;cursor:pointer;background:#111827;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn.secondary{background:#eef2ff;color:#3730a3}.btn.green{background:#dcfce7;color:#166534}.btn.red{background:#fee2e2;color:#991b1b}.btn.gray{background:#f1f5f9;color:#334155}.btn.warn{background:#fef3c7;color:#92400e}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .syncbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.syncState{font-size:13px;color:#475467;background:#f8fafc;border:1px solid var(--line);border-radius:999px;padding:8px 11px}
+    .cards{display:grid;gap:12px}.card{padding:16px}.cardTop{display:flex;gap:12px;justify-content:space-between;align-items:start}.title{font-size:18px;font-weight:1000;margin:0 0 7px}.meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:900;border:1px solid var(--line);background:#f8fafc;color:#475467}.badge.live{background:#ecfdf3;color:#027a48;border-color:#abefc6}.badge.done{background:#f2f4f7;color:#667085}.badge.hot{background:#fff1f2;color:#be123c;border-color:#fecdd3}.badge.sheet{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.bucket{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fbfdff}.bucket h4{margin:0 0 8px;font-size:13px;color:#344054}.item{display:flex;gap:7px;flex-wrap:wrap;padding:7px 0;border-top:1px dashed #e5e7eb;line-height:1.35}.item:first-of-type{border-top:0}.itemName{font-weight:850}
+    .tag{display:inline-flex;padding:3px 7px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:800;margin:3px 4px 0 0}.tag.char{background:#eef2ff;color:#4338ca}.tag.type{background:#ecfeff;color:#0e7490}.tag.cond{background:#f0fdf4;color:#15803d}.note{font-size:13px;color:#475467;line-height:1.6;white-space:pre-wrap}.empty{padding:28px;border:1px dashed #cbd5e1;border-radius:18px;color:var(--muted);text-align:center;background:rgba(255,255,255,.65)}
+    .matchCard{border-color:#c7d2fe;background:linear-gradient(180deg,#fff,#f8faff)}.score{font-size:28px;font-weight:1000;color:var(--accent);white-space:nowrap}.reason{font-size:13px;color:#475467;line-height:1.65;margin-top:8px}.reason b{color:#1f2937}.pillLine{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .hidden{display:none!important}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 16px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.22);font-weight:900;z-index:99;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;bottom:36px}
+    pre.code{white-space:pre-wrap;line-height:1.55;font-size:13px;background:#0f172a;color:#dbeafe;border-radius:14px;padding:14px;overflow:auto}
+    @media(max-width:900px){header,.grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
+    @media(max-width:560px){.hero h1{font-size:27px}.row,.toolbar,.stats{grid-template-columns:1fr}.cardTop{display:block}.score{margin-top:10px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <section class="hero">
+      <h1>굿즈 교환·나눔 보드<br>Google Sheets 연동형</h1>
+      <p>
+        글 데이터는 Google Sheets에서 읽고, 새 글은 Apps Script 웹앱으로 전송합니다.
+        문의는 사이트 안 채팅 대신 <b>오픈카톡 링크</b> 또는 <b>디시 글 링크</b>로 이동합니다.
+      </p>
+    </section>
+    <aside class="hero side">
+      <b>현재 데이터 상태</b>
+      <div class="notice">
+        설정 탭에서 <b>시트 CSV URL</b>과 <b>Apps Script Web App URL</b>을 넣으면 운영 모드로 전환됩니다.
+        URL이 없으면 샘플/localStorage 모드로 동작합니다.
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statPosts">0</b><span>표시 글</span></div>
+        <div class="stat"><b id="statItems">0</b><span>보유 굿즈</span></div>
+        <div class="stat"><b id="statLive">0</b><span>교환중</span></div>
+      </div>
+    </aside>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="browse">목록 보기</button>
+    <button class="tab" data-tab="register">글 등록</button>
+    <button class="tab" data-tab="match">내 굿즈로 매칭</button>
+    <button class="tab" data-tab="settings">시트 설정</button>
+    <button class="tab" data-tab="guide">설치 가이드</button>
+  </nav>
+
+  <main>
+    <section id="tab-browse" class="tabPage">
+      <div class="panel">
+        <div class="syncbar">
+          <button class="btn secondary" id="reloadSheet">시트 새로고침</button>
+          <span class="syncState" id="syncState">샘플/localStorage 모드</span>
+        </div>
+        <h2>등록된 굿즈 글</h2>
+        <div class="toolbar">
+          <input id="searchInput" placeholder="검색: 캐릭터, 굿즈명, 해시태그, 닉네임"/>
+          <select id="methodFilter">
+            <option value="">거래 방식 전체</option><option value="택배가능">택배가능</option><option value="직거래">직거래</option><option value="나눔">나눔</option><option value="교환">교환</option><option value="판매">판매</option>
+          </select>
+          <select id="statusFilter">
+            <option value="">상태 전체</option><option value="교환중">교환중</option><option value="예약중">예약중</option><option value="완료">완료</option><option value="숨김">숨김</option>
+          </select>
+          <select id="sortFilter">
+            <option value="new">최신순</option><option value="old">오래된순</option><option value="many">보유품 많은순</option>
+          </select>
+        </div>
+        <div id="cards" class="cards"></div>
+      </div>
+    </section>
+
+    <section id="tab-register" class="tabPage hidden">
+      <div class="grid">
+        <form id="postForm" class="panel">
+          <h2>굿즈 글 등록</h2>
+          <label>닉네임</label><input id="nickname" required placeholder="예: ㅇㅇ / 고닉 / 반고닉"/>
+          <label>글 제목</label><input id="title" required placeholder="예: 정글포켓 아크릴로 레드디자이어 굿즈 구함"/>
+          <div class="row">
+            <div><label>상태</label><select id="status"><option>교환중</option><option>예약중</option><option>완료</option></select></div>
+            <div><label>거래 방식</label><select id="tradeMethod"><option>교환</option><option>나눔</option><option>교환/나눔</option><option>판매</option></select></div>
+          </div>
+          <label>내가 보유한 굿즈</label>
+          <textarea id="haveText" required placeholder="한 줄에 하나씩 입력&#10;정글포켓 아크릴 스탠드 / 정글포켓 / 아크릴 / 미개봉&#10;타키온 캔뱃지 / 아그네스 타키온 / 캔뱃지 / 개봉"></textarea>
+          <div class="hint">형식: 굿즈명 / 캐릭터 / 종류 / 상태</div>
+          <label>내가 원하는 굿즈</label>
+          <textarea id="wantText" required placeholder="레드디자이어 굿즈 / 레드디자이어 / 무관&#10;맨하탄 카페 아크릴 / 맨하탄 카페 / 아크릴"></textarea>
+          <label>해시태그</label><input id="tags" placeholder="#우마무스메 #아크릴 #서울직거래 #택배가능"/>
+          <div class="row">
+            <div><label>지역</label><input id="location" placeholder="예: 서울 강동 / 전국택배"/></div>
+            <div><label>연락 링크 종류</label><select id="contactType"><option value="kakao">카카오톡 오픈채팅</option><option value="dc">디시 글 링크</option><option value="etc">기타 링크</option></select></div>
+          </div>
+          <label>연락 링크</label><input id="contactLink" required placeholder="https://open.kakao.com/... 또는 https://gall.dcinside.com/..."/>
+          <label>사진 URL 선택 입력</label><input id="imageUrl" placeholder="이미지 주소가 있으면 카드에 표시"/>
+          <label>추가 설명</label><textarea id="note" placeholder="상태, 하자, 우선 교환 조건, 직거래 가능역 등을 적어주세요."></textarea>
+          <div class="actions">
+            <button class="btn" type="submit">시트에 등록</button>
+            <button class="btn gray" type="button" id="resetForm">입력 초기화</button>
+          </div>
+          <p class="hint">Apps Script URL이 설정되어 있으면 Google Sheets에 저장됩니다. 없으면 현재 브라우저에만 임시 저장됩니다.</p>
+        </form>
+        <aside class="panel">
+          <h2>등록 후 반영 방식</h2>
+          <div class="bucket">
+            <h4>운영 모드</h4>
+            <p class="note">사용자가 등록 → Apps Script가 시트에 행 추가 → 관리자가 시트에서 검토/수정 가능 → 사이트에서 새로고침하면 반영.</p>
+          </div>
+          <div class="bucket" style="margin-top:10px">
+            <h4>추천 운영</h4>
+            <p class="note">시트에 status 열을 두고 문제 글은 “숨김”, 완료 글은 “완료”로 바꾸면 사이트에서 상태 필터로 관리하기 쉽습니다.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="tab-match" class="tabPage hidden">
+      <div class="grid">
+        <section class="panel">
+          <h2>내 굿즈로 교환 가능 글 찾기</h2>
+          <label>내가 보유한 굿즈</label><textarea id="myHave" placeholder="레드디자이어 키링 / 레드디자이어 / 키링"></textarea>
+          <label>내가 원하는 굿즈</label><textarea id="myWant" placeholder="정글포켓 아크릴 / 정글포켓 / 아크릴"></textarea>
+          <label>내 거래 태그</label><input id="myTags" placeholder="#택배가능 #서울직거래 #우마무스메"/>
+          <div class="actions"><button class="btn" id="runMatch">매칭 계산</button><button class="btn secondary" id="fillExample">예시 입력</button></div>
+          <p class="hint">점수는 “내 보유품 ↔ 상대 희망품”, “내 희망품 ↔ 상대 보유품”, 태그 겹침으로 계산합니다.</p>
+        </section>
+        <section class="panel"><h2>매칭 결과</h2><div id="matchResults" class="cards"></div></section>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tabPage hidden">
+      <div class="grid">
+        <section class="panel">
+          <h2>Google Sheets 연결 설정</h2>
+          <label>시트 CSV URL</label>
+          <input id="sheetCsvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"/>
+          <div class="hint">Google Sheets의 “웹에 게시” CSV 주소를 넣으면 목록을 읽습니다.</div>
+          <label>Apps Script Web App URL</label>
+          <input id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"/>
+          <div class="hint">글 등록용 URL입니다. Apps Script 배포 후 나오는 Web app URL을 넣으세요.</div>
+          <label>관리 키 선택 입력</label>
+          <input id="adminKey" placeholder="Code.gs에 ADMIN_KEY를 넣었을 때만 사용"/>
+          <div class="actions">
+            <button class="btn" id="saveConfig">설정 저장</button>
+            <button class="btn secondary" id="testLoad">CSV 읽기 테스트</button>
+            <button class="btn red" id="clearConfig">설정 지우기</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>필수 시트 열 이름</h2>
+          <p class="note">첫 행에 아래 열 이름을 그대로 넣는 것이 가장 안전합니다.</p>
+          <pre class="code">id, createdAt, nickname, title, status, tradeMethod, haveText, wantText, tags, location, contactType, contactLink, imageUrl, note</pre>
+          <div class="notice">
+            haveText와 wantText는 여러 줄 입력을 그대로 저장합니다. 사이트가 “굿즈명 / 캐릭터 / 종류 / 상태” 형식으로 다시 해석합니다.
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="tab-guide" class="tabPage hidden">
+      <div class="panel">
+        <h2>설치 가이드 요약</h2>
+        <div class="bucket">
+          <h4>1. Google Sheets 만들기</h4>
+          <p class="note">시트 이름을 <b>Posts</b>로 만들고, 첫 행에 필수 열 이름을 넣습니다.</p>
+        </div>
+        <div class="bucket" style="margin-top:10px">
+          <h4>2. Apps Script 붙여넣기</h4>
+          <p class="note">이 zip 안의 <b>Code.gs</b> 내용을 Apps Script에 붙여넣고, SHEET_ID를 본인 시트 ID로 바꿉니다. 배포는 웹앱으로 진행합니다.</p>
+        </div>
+        <div class="bucket" style="margin-top:10px">
+          <h4>3. 시트 CSV 게시</h4>
+          <p class="note">Google Sheets에서 웹에 게시한 CSV URL을 사이트 설정 탭에 넣습니다.</p>
+        </div>
+        <div class="bucket" style="margin-top:10px">
+          <h4>4. GitHub Pages 배포</h4>
+          <p class="note">이 파일을 index.html로 올리면 됩니다. 사용자는 사이트에서 글을 등록하고, 문의는 오픈카톡/디시 링크로 이동합니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast">완료</div>
+
+<script>
+const CONFIG_KEY = "goods_trade_sheet_config_v1";
+const LOCAL_KEY = "goods_trade_local_fallback_v1";
+
+const samplePosts = [
+  {id:"sample_001",createdAt:new Date(Date.now()-86400000*2).toISOString(),nickname:"교환러A",title:"정글포켓 아크릴로 레드디자이어 굿즈 구함",status:"교환중",tradeMethod:"교환",haveText:"정글포켓 아크릴 스탠드 / 정글포켓 / 아크릴 / 미개봉\n아그네스 타키온 캔뱃지 / 아그네스 타키온 / 캔뱃지 / 개봉",wantText:"레드디자이어 굿즈 / 레드디자이어 / 무관\n맨하탄 카페 아크릴 / 맨하탄 카페 / 아크릴",tags:"#우마무스메 #정글포켓 #레드디자이어 #택배가능 #서울직거래",location:"서울 강동 / 택배 가능",contactType:"dc",contactLink:"https://gall.dcinside.com/",imageUrl:"",note:"상태 좋은 레드디자이어 굿즈 우선. 자세한 문의는 디시 글 댓글로 주세요."},
+  {id:"sample_002",createdAt:new Date(Date.now()-86400000).toISOString(),nickname:"나눔러B",title:"캔뱃지 여러 개 나눔 또는 소소한 교환",status:"교환중",tradeMethod:"교환/나눔",haveText:"네오유니버스 캔뱃지 / 네오유니버스 / 캔뱃지 / 미개봉\n사토노 다이아몬드 포토카드 / 사토노 다이아몬드 / 포토카드 / 미개봉",wantText:"아무 우마무스메 스티커 / 무관 / 스티커",tags:"#나눔 #캔뱃지 #포카 #택배가능",location:"전국 택배",contactType:"kakao",contactLink:"https://open.kakao.com/",imageUrl:"",note:"배송비만 부담하면 나눔 가능. 교환은 스티커류면 좋습니다."}
+];
+
+let posts = [];
+let sourceMode = "sample";
+
+function getConfig(){
+  try{return JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}")}catch(e){return{}}
+}
+function setConfig(c){localStorage.setItem(CONFIG_KEY,JSON.stringify(c))}
+function normalize(s){return String(s||"").toLowerCase().replace(/[()[\]{}'"`.,:;!?]/g," ").replace(/\s+/g," ").trim()}
+function splitTokens(s){return normalize(s).split(/[\s/#,|·+_-]+/).map(x=>x.trim()).filter(Boolean)}
+function parseTags(s){return Array.from(new Set(String(s||"").split(/[\s,]+/).map(t=>t.replace(/^#/,"").trim()).filter(Boolean)))}
+function inferType(s){const t=normalize(s);const pairs=[["아크릴","아크릴"],["스탠드","아크릴"],["캔뱃지","캔뱃지"],["캔배지","캔뱃지"],["뱃지","캔뱃지"],["키링","키링"],["인형","인형"],["누이","인형"],["포토카드","포토카드"],["포카","포토카드"],["스티커","스티커"],["클리어파일","클리어파일"],["카드","카드"],["특전","특전"]];for(const [k,v] of pairs) if(t.includes(k)) return v;return"기타"}
+function inferCharacter(s){return String(s||"").replace(/(아크릴|스탠드|캔뱃지|캔배지|뱃지|키링|인형|누이|포토카드|포카|스티커|클리어파일|특전|굿즈)/g,"").trim()||"미분류"}
+function parseItems(text){return String(text||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split(/[\/|]/).map(x=>x.trim()).filter(Boolean);return{name:p[0]||line,character:p[1]||inferCharacter(p[0]||line),type:p[2]||inferType(p[0]||line),condition:p[3]||""}})}
+function enrichPost(row){
+  return {
+    id: row.id || ("post_"+Math.random().toString(36).slice(2)),
+    createdAt: row.createdAt || new Date().toISOString(),
+    nickname: row.nickname || "",
+    title: row.title || "",
+    status: row.status || "교환중",
+    tradeMethod: row.tradeMethod || "교환",
+    haveText: row.haveText || "",
+    wantText: row.wantText || "",
+    have: parseItems(row.haveText || ""),
+    want: parseItems(row.wantText || ""),
+    tags: parseTags(row.tags || ""),
+    location: row.location || "",
+    contactType: row.contactType || "dc",
+    contactLink: row.contactLink || "",
+    imageUrl: row.imageUrl || "",
+    note: row.note || ""
+  }
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
+function showToast(msg){const t=document.querySelector("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1700)}
+function parseCSV(text){
+  const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i],n=text[i+1];
+    if(q){
+      if(c==='"'&&n==='"'){cur+='"';i++}
+      else if(c==='"'){q=false}
+      else cur+=c
+    }else{
+      if(c==='"') q=true;
+      else if(c===','){row.push(cur);cur=""}
+      else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur=""}
+      else if(c==='\r'){}
+      else cur+=c
+    }
+  }
+  row.push(cur);rows.push(row);
+  return rows.filter(r=>r.some(x=>String(x).trim()!==""));
+}
+function rowsToObjects(rows){
+  const headers=(rows[0]||[]).map(h=>String(h).trim());
+  return rows.slice(1).map(r=>{
+    const obj={};headers.forEach((h,i)=>obj[h]=r[i]||"");return obj;
+  }).filter(o=>o.title||o.nickname||o.haveText||o.wantText);
+}
+async function loadFromSheet(){
+  const cfg=getConfig();
+  if(!cfg.sheetCsvUrl){
+    const local = localStorage.getItem(LOCAL_KEY);
+    posts = (local ? JSON.parse(local) : samplePosts).map(enrichPost);
+    sourceMode = local ? "local" : "sample";
+    updateSyncState();
+    updateStats();renderCards();
+    return;
+  }
+  try{
+    updateSyncState("시트 불러오는 중...");
+    const url = cfg.sheetCsvUrl + (cfg.sheetCsvUrl.includes("?") ? "&" : "?") + "_=" + Date.now();
+    const res = await fetch(url);
+    if(!res.ok) throw new Error("CSV fetch failed");
+    const text = await res.text();
+    const objs = rowsToObjects(parseCSV(text));
+    posts = objs.map(enrichPost).filter(p=>p.status!=="숨김");
+    sourceMode = "sheet";
+    updateSyncState("Google Sheets 연결됨");
+    updateStats();renderCards();
+    showToast("시트 데이터를 불러왔습니다.");
+  }catch(e){
+    sourceMode = "error";
+    updateSyncState("시트 읽기 실패: URL/게시 설정 확인");
+    showToast("시트 읽기 실패");
+  }
+}
+function updateSyncState(msg){
+  const el=document.querySelector("#syncState");
+  if(msg){el.textContent=msg;return}
+  if(sourceMode==="sheet") el.textContent="Google Sheets 연결됨";
+  else if(sourceMode==="local") el.textContent="localStorage 임시 저장 모드";
+  else if(sourceMode==="error") el.textContent="시트 연결 오류";
+  else el.textContent="샘플 데이터 모드";
+}
+function saveLocalFallback(){
+  localStorage.setItem(LOCAL_KEY,JSON.stringify(posts.map(p=>({
+    id:p.id,createdAt:p.createdAt,nickname:p.nickname,title:p.title,status:p.status,tradeMethod:p.tradeMethod,haveText:p.haveText,wantText:p.wantText,tags:(p.tags||[]).map(t=>"#"+t).join(" "),location:p.location,contactType:p.contactType,contactLink:p.contactLink,imageUrl:p.imageUrl,note:p.note
+  }))));
+}
+function postSearchBlob(p){return normalize([p.nickname,p.title,p.status,p.tradeMethod,p.location,p.note,...(p.tags||[]),...(p.have||[]).flatMap(i=>[i.name,i.character,i.type,i.condition]),...(p.want||[]).flatMap(i=>[i.name,i.character,i.type,i.condition])].join(" "))}
+function itemText(i){return[i.name,i.character,i.type,i.condition].filter(Boolean).join(" ")}
+function matchText(a,b){
+  const A=splitTokens(typeof a==="string"?a:itemText(a));const B=splitTokens(typeof b==="string"?b:itemText(b));if(!A.length||!B.length)return 0;
+  const as=normalize(typeof a==="string"?a:itemText(a));const bs=normalize(typeof b==="string"?b:itemText(b));let score=0;if(as&&bs&&(as.includes(bs)||bs.includes(as)))score+=80;
+  const setB=new Set(B);score+=A.filter(x=>setB.has(x)).length*18;
+  const charA=typeof a==="string"?"":normalize(a.character);const charB=typeof b==="string"?"":normalize(b.character);if(charA&&charB&&charA!=="미분류"&&charB!=="미분류"&&charA===charB)score+=45;
+  const typeA=typeof a==="string"?"":normalize(a.type);const typeB=typeof b==="string"?"":normalize(b.type);if(typeA&&typeB&&typeA!=="기타"&&typeB!=="무관"&&typeA===typeB)score+=20;return score;
+}
+function bestCrossScore(A,B){let best={score:0,a:null,b:null};for(const a of A)for(const b of B){const s=matchText(a,b);if(s>best.score)best={score:s,a,b}}return best}
+function calculateMatches(myHaveText,myWantText,myTagsText){
+  const myHave=parseItems(myHaveText),myWant=parseItems(myWantText),myTags=parseTags(myTagsText).map(normalize);
+  return posts.filter(p=>p.status!=="완료"&&p.status!=="숨김").map(p=>{
+    const give=bestCrossScore(myHave,p.want||[]),receive=bestCrossScore(myWant,p.have||[]),tagOverlap=(p.tags||[]).filter(t=>myTags.includes(normalize(t)));
+    let score=give.score+receive.score+tagOverlap.length*8;if(give.score>=60&&receive.score>=60)score+=80;else if(give.score>=60||receive.score>=60)score+=25;
+    return{post:p,score,give,receive,tagOverlap}
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score)
+}
+function linkLabel(type){if(type==="kakao")return"오픈카톡 문의";if(type==="dc")return"디시 글 보기";return"문의 링크"}
+function cardHtml(p,match=null){
+  const have=(p.have||[]).map(i=>`<div class="item"><span class="itemName">${escapeHtml(i.name)}</span><span class="tag char">${escapeHtml(i.character||"미분류")}</span><span class="tag type">${escapeHtml(i.type||"기타")}</span>${i.condition?`<span class="tag cond">${escapeHtml(i.condition)}</span>`:""}</div>`).join("");
+  const want=(p.want||[]).map(i=>`<div class="item"><span class="itemName">${escapeHtml(i.name)}</span><span class="tag char">${escapeHtml(i.character||"미분류")}</span><span class="tag type">${escapeHtml(i.type||"무관")}</span></div>`).join("");
+  const tags=(p.tags||[]).map(t=>`<span class="tag">#${escapeHtml(t)}</span>`).join("");
+  const img=p.imageUrl?`<div style="margin:12px 0"><img src="${escapeHtml(p.imageUrl)}" style="max-width:100%;border-radius:14px;border:1px solid var(--line)" onerror="this.style.display='none'"></div>`:"";
+  const matchReason=match?`<div class="reason"><b>매칭 이유</b><br>내가 줄 수 있는 후보: ${match.give.a?escapeHtml(itemText(match.give.a)):"없음"} → 상대 희망 ${match.give.b?escapeHtml(itemText(match.give.b)):"없음"}<br>내가 받고 싶은 후보: ${match.receive.a?escapeHtml(itemText(match.receive.a)):"없음"} ← 상대 보유 ${match.receive.b?escapeHtml(itemText(match.receive.b)):"없음"}<br>겹치는 태그: ${match.tagOverlap.length?match.tagOverlap.map(t=>"#"+escapeHtml(t)).join(" "):"없음"}</div>`:"";
+  return `<article class="card ${match?"matchCard":""}">
+    <div class="cardTop"><div><p class="title">${escapeHtml(p.title)}</p><div class="meta"><span>작성자: ${escapeHtml(p.nickname)}</span><span>${new Date(p.createdAt).toLocaleString("ko-KR")}</span><span>${escapeHtml(p.location||"지역 미기입")}</span></div></div>${match?`<div class="score">${Math.round(match.score)}점</div>`:""}</div>
+    <div class="pillLine"><span class="badge ${p.status==="완료"?"done":"live"}">${escapeHtml(p.status)}</span><span class="badge">${escapeHtml(p.tradeMethod)}</span>${sourceMode==="sheet"?`<span class="badge sheet">시트</span>`:""}${(p.tradeMethod||"").includes("나눔")||(p.tags||[]).some(t=>/나눔|무료/.test(t))?`<span class="badge hot">나눔 포함</span>`:""}</div>
+    ${img}
+    <div class="split"><div class="bucket"><h4>보유 굿즈</h4>${have||`<p class="small">보유 굿즈 없음</p>`}</div><div class="bucket"><h4>원하는 굿즈</h4>${want||`<p class="small">희망 굿즈 없음</p>`}</div></div>
+    <div>${tags}</div>${p.note?`<p class="note">${escapeHtml(p.note)}</p>`:""}${matchReason}
+    <div class="actions"><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${escapeHtml(p.contactLink)}">${linkLabel(p.contactType)}</a></div>
+  </article>`
+}
+function renderCards(){
+  const q=normalize(document.querySelector("#searchInput").value),method=document.querySelector("#methodFilter").value,status=document.querySelector("#statusFilter").value,sort=document.querySelector("#sortFilter").value;
+  let list=posts.filter(p=>{const okQ=!q||postSearchBlob(p).includes(q);const okM=!method||(p.tradeMethod||"").includes(method)||(p.tags||[]).includes(method);const okS=!status||p.status===status;return okQ&&okM&&okS});
+  if(sort==="new")list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));if(sort==="old")list.sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));if(sort==="many")list.sort((a,b)=>(b.have||[]).length-(a.have||[]).length);
+  document.querySelector("#cards").innerHTML=list.length?list.map(p=>cardHtml(p)).join(""):`<div class="empty">조건에 맞는 글이 없습니다.</div>`;
+}
+function updateStats(){document.querySelector("#statPosts").textContent=posts.length;document.querySelector("#statItems").textContent=posts.reduce((n,p)=>n+(p.have||[]).length,0);document.querySelector("#statLive").textContent=posts.filter(p=>p.status!=="완료"&&p.status!=="숨김").length}
+function switchTab(tab){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".tabPage").forEach(p=>p.classList.add("hidden"));document.querySelector("#tab-"+tab).classList.remove("hidden");if(tab==="browse")renderCards()}
+function resetForm(){document.querySelector("#postForm").reset()}
+async function submitToAppsScript(payload){
+  const cfg=getConfig();
+  if(!cfg.appsScriptUrl) return false;
+  const body = new URLSearchParams();
+  body.set("action","create");
+  if(cfg.adminKey) body.set("adminKey", cfg.adminKey);
+  for(const [k,v] of Object.entries(payload)) body.set(k, v ?? "");
+  await fetch(cfg.appsScriptUrl, {method:"POST", mode:"no-cors", body});
+  return true;
+}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.tab)));
+["searchInput","methodFilter","statusFilter","sortFilter"].forEach(id=>document.querySelector("#"+id).addEventListener("input",renderCards));
+document.querySelector("#reloadSheet").addEventListener("click",loadFromSheet);
+document.querySelector("#resetForm").addEventListener("click",resetForm);
+document.querySelector("#postForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const payload = {
+    id:"post_"+Date.now().toString(36),
+    createdAt:new Date().toISOString(),
+    nickname:document.querySelector("#nickname").value.trim(),
+    title:document.querySelector("#title").value.trim(),
+    status:document.querySelector("#status").value,
+    tradeMethod:document.querySelector("#tradeMethod").value,
+    haveText:document.querySelector("#haveText").value.trim(),
+    wantText:document.querySelector("#wantText").value.trim(),
+    tags:document.querySelector("#tags").value.trim(),
+    location:document.querySelector("#location").value.trim(),
+    contactType:document.querySelector("#contactType").value,
+    contactLink:document.querySelector("#contactLink").value.trim(),
+    imageUrl:document.querySelector("#imageUrl").value.trim(),
+    note:document.querySelector("#note").value.trim()
+  };
+  if(!payload.contactLink.startsWith("http")){showToast("연락 링크는 http 또는 https로 시작해야 합니다.");return}
+  try{
+    const sent = await submitToAppsScript(payload);
+    if(sent){
+      showToast("시트 등록 요청을 보냈습니다.");
+      resetForm();
+      setTimeout(loadFromSheet, 1500);
+      switchTab("browse");
+    }else{
+      posts.unshift(enrichPost(payload));
+      saveLocalFallback();
+      updateStats();renderCards();
+      showToast("Apps Script URL이 없어 임시 저장했습니다.");
+      resetForm();switchTab("browse");
+    }
+  }catch(err){
+    showToast("등록 실패: Apps Script 설정 확인");
+  }
+});
+document.querySelector("#runMatch").addEventListener("click",()=>{
+  const results=calculateMatches(document.querySelector("#myHave").value,document.querySelector("#myWant").value,document.querySelector("#myTags").value);
+  document.querySelector("#matchResults").innerHTML=results.length?results.map(r=>cardHtml(r.post,r)).join(""):`<div class="empty">매칭되는 글이 없습니다.</div>`;
+});
+document.querySelector("#fillExample").addEventListener("click",()=>{document.querySelector("#myHave").value="레드디자이어 키링 / 레드디자이어 / 키링\n맨하탄 카페 아크릴 / 맨하탄 카페 / 아크릴";document.querySelector("#myWant").value="정글포켓 아크릴 / 정글포켓 / 아크릴\n타키온 캔뱃지 / 아그네스 타키온 / 캔뱃지";document.querySelector("#myTags").value="#택배가능 #서울직거래 #우마무스메";showToast("예시를 입력했습니다.")});
+document.querySelector("#saveConfig").addEventListener("click",()=>{setConfig({sheetCsvUrl:document.querySelector("#sheetCsvUrl").value.trim(),appsScriptUrl:document.querySelector("#appsScriptUrl").value.trim(),adminKey:document.querySelector("#adminKey").value.trim()});showToast("설정을 저장했습니다.");loadFromSheet()});
+document.querySelector("#clearConfig").addEventListener("click",()=>{localStorage.removeItem(CONFIG_KEY);document.querySelector("#sheetCsvUrl").value="";document.querySelector("#appsScriptUrl").value="";document.querySelector("#adminKey").value="";showToast("설정을 지웠습니다.");loadFromSheet()});
+document.querySelector("#testLoad").addEventListener("click",loadFromSheet);
+function initConfigInputs(){const c=getConfig();document.querySelector("#sheetCsvUrl").value=c.sheetCsvUrl||"";document.querySelector("#appsScriptUrl").value=c.appsScriptUrl||"";document.querySelector("#adminKey").value=c.adminKey||""}
+initConfigInputs();loadFromSheet();
+</script>
+</body>
+</html>
